@@ -1,0 +1,12 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" }
+  ],
+  "@type": "PolicyDefinition",
+  "@id": "fx-policy-offen",
+  "policy": {
+    "@type": "Set",
+    "permission": [{ "action": "use" }]
+  }
+}

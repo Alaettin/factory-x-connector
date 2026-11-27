@@ -1,0 +1,144 @@
+# Factory-X EDC Connector ohne Kubernetes.
+# Umgebungsvariablen nach charts/factoryx-connector (0.3.0), deployment-controlplane.yaml
+# und deployment-dataplane.yaml. Werte kommen aus .env (siehe .env.example).
+
+x-gemeinsam: &gemeinsam
+  EDC_PARTICIPANT_ID: ${PARTICIPANT_ID}
+  EDC_PARTICIPANT_CONTEXT_ID: ${PARTICIPANT_CONTEXT_ID}
+  EDC_IAM_ISSUER_ID: ${PARTICIPANT_ID}
+  # Datenbank (eine für Control und Data Plane)
+  EDC_DATASOURCE_DEFAULT_URL: jdbc:postgresql://${DB_HOST}:5432/edc
+  EDC_DATASOURCE_DEFAULT_USER: edc
+  EDC_DATASOURCE_DEFAULT_PASSWORD: ${POSTGRES_PASSWORD}
+  # Vault
+  EDC_VAULT_HASHICORP_URL: http://${VAULT_HOST}:8200
+  EDC_VAULT_HASHICORP_TOKEN: ${VAULT_TOKEN}
+  EDC_VAULT_HASHICORP_TIMEOUT_SECONDS: "30"
+  EDC_VAULT_HASHICORP_HEALTH_CHECK_ENABLED: "true"
+  EDC_VAULT_HASHICORP_HEALTH_CHECK_STANDBY_OK: "true"
+  EDC_VAULT_HASHICORP_API_SECRET_PATH: /v1/secret
+  EDC_VAULT_HASHICORP_API_HEALTH_CHECK_PATH: /v1/sys/health
+  # STS des Identity Hub
+  EDC_IAM_STS_OAUTH_TOKEN_URL: ${STS_TOKEN_URL}
+  EDC_IAM_STS_OAUTH_CLIENT_ID: ${STS_CLIENT_ID}
+  EDC_IAM_STS_OAUTH_CLIENT_SECRET_ALIAS: ${STS_SECRET_ALIAS}
+  # Die Images starten mit dem OpenTelemetry-Agent, dessen Konfigurationsdatei fehlt
+  OTEL_JAVAAGENT_ENABLED: "false"
+  JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:-}
+
+services:
+  fx-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: edc
+      POSTGRES_USER: edc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-daten:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edc -d edc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  fx-vault:
+    build: ./vault
+    environment:
+      VAULT_TOKEN: ${VAULT_TOKEN}
+      STS_SECRET_ALIAS: ${STS_SECRET_ALIAS}
+      STS_CLIENT_SECRET: ${STS_CLIENT_SECRET}
+      DP_PRIVATE_KEY_ALIAS: ${DP_PRIVATE_KEY_ALIAS}
+      DP_PUBLIC_KEY_ALIAS: ${DP_PUBLIC_KEY_ALIAS}
+      DP_PRIVATE_KEY_B64: ${DP_PRIVATE_KEY_B64}
+      DP_PUBLIC_KEY_B64: ${DP_PUBLIC_KEY_B64}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ausgesaet"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  fx-controlplane:
+    image: ghcr.io/factory-x-contributions/edc-controlplane-postgresql-hashicorp-vault:${FX_VERSION}
+    command: ["--log-level=${LOG_LEVEL:-INFO}"]
+    depends_on:
+      fx-postgres: { condition: service_healthy }
+      fx-vault: { condition: service_healthy }
+    environment:
+      <<: *gemeinsam
+      EDC_RUNTIME_ID: fx-controlplane
+      WEB_HTTP_PORT: "8080"
+      WEB_HTTP_PATH: /api
+      WEB_HTTP_MANAGEMENT_PORT: "8081"
+      WEB_HTTP_MANAGEMENT_PATH: /management
+      WEB_HTTP_MANAGEMENT_AUTH_TYPE: tokenbased
+      WEB_HTTP_MANAGEMENT_AUTH_KEY: ${MANAGEMENT_API_KEY}
+      WEB_HTTP_CONTROL_PORT: "8083"
+      WEB_HTTP_CONTROL_PATH: /control
+      WEB_HTTP_PROTOCOL_PORT: "8084"
+      WEB_HTTP_PROTOCOL_PATH: /api/v1/dsp
+      WEB_HTTP_CATALOG_PORT: "8085"
+      WEB_HTTP_CATALOG_PATH: /catalog
+      WEB_HTTP_CATALOG_AUTH_TYPE: tokenbased
+      WEB_HTTP_CATALOG_AUTH_KEY: ${CATALOG_API_KEY}
+      EDC_CONTROL_ENDPOINT: http://${CP_HOST}:8083/control
+      EDC_DSP_CALLBACK_ADDRESS: ${PUBLIC_BASE_URL}/api/v1/dsp
+      EDC_OAUTH_PROVIDER_AUDIENCE: idsc:IDS_CONNECTORS_ALL
+      EDC_OAUTH_ENDPOINT_AUDIENCE: ${PUBLIC_BASE_URL}/api/v1/dsp
+      EDC_IAM_TRUSTED-ISSUER_0-ISSUER_ID: ${TRUSTED_ISSUER}
+      TX_EDC_DID_SERVICE_SELF_REGISTRATION_ENABLED: "false"
+      TX_EDC_DID_SERVICE_SELF_DEREGISTRATION_ENABLED: "true"
+      TX_EDC_DID_SERVICE_SELF_REGISTRATION_ID: ${PARTICIPANT_ID}
+      TX_EDC_DCP_CACHE_ENABLED: "true"
+      TX_EDC_DCP_CACHE_VALIDITY_SECONDS: "86400"
+      EDC_CATALOG_CACHE_EXECUTION_ENABLED: "false"
+      EDC_POLICY_VALIDATION_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/check/readiness"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  fx-dataplane:
+    image: ghcr.io/factory-x-contributions/edc-dataplane-hashicorp-vault:${FX_VERSION}
+    command: ["--log-level=${LOG_LEVEL:-INFO}"]
+    depends_on:
+      fx-controlplane: { condition: service_healthy }
+    environment:
+      <<: *gemeinsam
+      EDC_RUNTIME_ID: fx-dataplane
+      TX_EDC_DPF_CONSUMER_PROXY_AUTH_APIKEY: ${DP_PROXY_API_KEY}
+      WEB_HTTP_PORT: "8080"
+      WEB_HTTP_PATH: /api
+      WEB_HTTP_CONTROL_PORT: "8084"
+      WEB_HTTP_CONTROL_PATH: /api/control
+      WEB_HTTP_PUBLIC_PORT: "8081"
+      WEB_HTTP_PUBLIC_PATH: /api/public
+      EDC_CONTROL_ENDPOINT: http://${DP_HOST}:8084/api/control
+      EDC_DPF_SELECTOR_URL: http://${CP_HOST}:8083/control/v1/dataplanes
+      EDC_DATAPLANE_API_PUBLIC_BASEURL: ${PUBLIC_BASE_URL}/api/public
+      TX_EDC_DATAPLANE_TOKEN_REFRESH_ENDPOINT: ${PUBLIC_BASE_URL}/api/public/token
+      TX_EDC_DATAPLANE_TOKEN_EXPIRY: "300"
+      TX_EDC_DATAPLANE_TOKEN_EXPIRY_TOLERANCE: "10"
+      EDC_TRANSFER_PROXY_TOKEN_SIGNER_PRIVATEKEY_ALIAS: ${DP_PRIVATE_KEY_ALIAS}
+      EDC_TRANSFER_PROXY_TOKEN_VERIFIER_PUBLICKEY_ALIAS: ${DP_PUBLIC_KEY_ALIAS}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/check/readiness"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  fx-gateway:
+    build: ./gateway
+    depends_on:
+      fx-dataplane: { condition: service_healthy }
+    environment:
+      PORT: "8080"
+      CP_HOST: ${CP_HOST}
+      DP_HOST: ${DP_HOST}
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+
+volumes:
+  postgres-daten:

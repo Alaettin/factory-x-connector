@@ -1,0 +1,31 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	# DSP der Control Plane, muss für Gegenstellen öffentlich sein
+	handle /api/v1/dsp* {
+		reverse_proxy {$CP_HOST}:8084
+	}
+
+	# Management API der Control Plane, geschützt durch X-Api-Key
+	handle /management* {
+		reverse_proxy {$CP_HOST}:8081
+	}
+
+	# Öffentlicher Endpunkt der Data Plane (HttpPull)
+	handle /api/public* {
+		reverse_proxy {$DP_HOST}:8081
+	}
+
+	# Gesundheit der Control Plane für Healthchecks
+	handle /health {
+		rewrite * /api/check/readiness
+		reverse_proxy {$CP_HOST}:8080
+	}
+
+	handle {
+		respond 404
+	}
+}

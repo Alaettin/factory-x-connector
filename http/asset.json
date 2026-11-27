@@ -1,0 +1,16 @@
+{
+  "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+  "@id": "fx-testasset-1",
+  "properties": {
+    "name": "Testasset Factory-X",
+    "description": "Öffentliche JSON-Testquelle für den Funktionstest",
+    "contenttype": "application/json"
+  },
+  "dataAddress": {
+    "@type": "DataAddress",
+    "type": "HttpData",
+    "baseUrl": "https://jsonplaceholder.typicode.com/todos/1",
+    "proxyPath": "false",
+    "proxyQueryParams": "false"
+  }
+}
