@@ -29,7 +29,8 @@ Alles andere beantwortet das Gateway mit 404.
 ## Lokal starten
 
 Doppelklick auf `start.bat`: startet bei Bedarf Docker Desktop, legt `.env` an, baut und
-startet die Container und wartet, bis das Gateway antwortet.
+startet die Container und wartet, bis das Gateway antwortet. Doppelklick auf `pruefen.bat`
+führt `scripts/pruefen.sh` über Git Bash aus (Prüfungen plus Testangebot).
 
 Von Hand:
 

@@ -13,9 +13,15 @@ fehler=0
 
 pruefe() { # erwarteter Code, Beschreibung, curl-Argumente
   soll="$1"; text="$2"; shift 2
-  ist=$(curl -s -o /tmp/fx-antwort -w '%{http_code}' "$@" || echo 000)
+  : > /tmp/fx-antwort
+  ist=$(curl -s -o /tmp/fx-antwort -w '%{http_code}' "$@" || true)
   if [ "$ist" = "$soll" ]; then echo "ok   $ist  $text"; else echo "FEHL $ist (soll $soll)  $text: $(head -c 300 /tmp/fx-antwort)"; fehler=1; fi
 }
+
+if ! curl -s -o /dev/null --max-time 5 "$BASIS/health"; then
+  echo "FEHL Gateway unter $BASIS nicht erreichbar. Laeuft der Connector?"
+  exit 1
+fi
 
 pruefe 200 "Gesundheit" "$BASIS/health"
 pruefe 200 "DSP-Versionen" "$BASIS/api/v1/dsp/.well-known/dspace-version"
