@@ -51,4 +51,4 @@ if (-not (Get-Wert 'DP_PRIVATE_KEY_B64') -or -not (Get-Wert 'DP_PUBLIC_KEY_B64')
 }
 
 [System.IO.File]::WriteAllText($envDatei, (($zeilen -join "`n") + "`n"), $utf8)
-if ($gefuellt.Count) { Write-Host ('Gefuellt: ' + ($gefuellt -join ', ')) } else { Write-Host 'Nichts zu füllen' }
+if ($gefuellt.Count) { Write-Host ('Gefuellt: ' + ($gefuellt -join ', ')) } else { Write-Host 'Nichts zu fuellen' }

@@ -28,6 +28,11 @@ Alles andere beantwortet das Gateway mit 404.
 
 ## Lokal starten
 
+Doppelklick auf `start.bat`: startet bei Bedarf Docker Desktop, legt `.env` an, baut und
+startet die Container und wartet, bis das Gateway antwortet.
+
+Von Hand:
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\einrichten.ps1   # legt .env an, erzeugt Schlüssel
 docker compose up -d --build
