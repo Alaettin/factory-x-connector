@@ -85,6 +85,10 @@ services:
       EDC_OAUTH_PROVIDER_AUDIENCE: idsc:IDS_CONNECTORS_ALL
       EDC_OAUTH_ENDPOINT_AUDIENCE: ${PUBLIC_BASE_URL}/api/v1/dsp
       EDC_IAM_TRUSTED-ISSUER_0-ISSUER_ID: ${TRUSTED_ISSUER}
+      # Format der Statusliste fuer die Widerrufspruefung. Der Issuer liefert bei */* ein JWT,
+      # das diese Runtime nicht lesen kann (500); bei mehreren Typen antwortet er 415.
+      # Nur application/json liefert ein lesbares Credential.
+      EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE: ${REVOCATION_MIMETYPE:-application/json}
       TX_EDC_DID_SERVICE_SELF_REGISTRATION_ENABLED: "false"
       TX_EDC_DID_SERVICE_SELF_DEREGISTRATION_ENABLED: "true"
       TX_EDC_DID_SERVICE_SELF_REGISTRATION_ID: ${PARTICIPANT_ID}
