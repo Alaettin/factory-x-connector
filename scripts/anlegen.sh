@@ -8,7 +8,8 @@ set -eu
 cd "$(dirname "$0")/.."
 
 ordner="${1:?Ordner angeben, z. B. http/pf-181363}"
-wert() { grep "^$1=" .env | cut -d= -f2- | tr -d "'\""; }
+ENV_FILE="${ENV_FILE:-.env}"   # z. B. ENV_FILE=.env.sliplane
+wert() { grep "^$1=" "$ENV_FILE" | cut -d= -f2- | tr -d "'\""; }
 BASIS="${2:-$(wert PUBLIC_BASE_URL)}"
 KEY="$(wert MANAGEMENT_API_KEY)"
 fehler=0

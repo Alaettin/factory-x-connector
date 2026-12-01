@@ -1,11 +1,12 @@
 #!/bin/sh
 # Prüft einen laufenden Connector über das Gateway und legt das Testangebot an.
 # Aufruf: sh scripts/pruefen.sh [BASIS-URL]   (Standard: PUBLIC_BASE_URL aus .env)
-# Der Management-Key kommt aus .env.
+# Der Management-Key kommt aus .env, oder aus der Datei in ENV_FILE (z. B. .env.sliplane).
 set -eu
 cd "$(dirname "$0")/.."
 
-wert() { grep "^$1=" .env | cut -d= -f2-; }
+ENV_FILE="${ENV_FILE:-.env}"
+wert() { grep "^$1=" "$ENV_FILE" | cut -d= -f2- | tr -d "'\""; }
 BASIS="${1:-$(wert PUBLIC_BASE_URL)}"
 KEY="$(wert MANAGEMENT_API_KEY)"
 QUERY='{"@context":{"@vocab":"https://w3id.org/edc/v0.0.1/ns/"},"@type":"QuerySpec"}'
