@@ -44,6 +44,21 @@ Gateway: http://localhost:8080. Die Teilnehmeridentität in `.env` ist ein Platz
 DID und STS-Zugang vorliegen. Katalog, Vertrag und Transfer mit einer Gegenstelle gehen erst
 mit echter Identität und öffentlicher Adresse.
 
+## Eigene Assets anlegen
+
+Je Angebot einen Ordner unter `http/` mit einer JSON-Datei pro Asset und einer
+`contractdefinition.json`, dann:
+
+```
+sh scripts/anlegen.sh http/pf-181363
+```
+
+200 heißt angelegt, 409 schon vorhanden. Beispiel `http/pf-181363`: die AAS des
+P+F-Artikels 181363 und ihre vier Submodelle als je ein Asset, `baseUrl` zeigt genau auf
+den Endpunkt (`/shells/<base64url>` bzw. `/submodels/<base64url>`), ohne Pfad-Weiterleitung.
+Die Contract Definition wählt die fünf Assets per `id in [...]` aus. Eine vertippte
+Asset- oder Policy-ID wird nicht abgelehnt, das Angebot fehlt dann still im Katalog.
+
 ## Sliplane
 
 Je Compose-Dienst ein Sliplane-Dienst auf demselben Server. Nur `fx-gateway` ist öffentlich,

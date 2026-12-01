@@ -1,0 +1,20 @@
+{
+  "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+  "@id": "pf-181363-handoverdocumentation",
+  "properties": {
+    "name": "P+F 181363: Herstellerdokumentation",
+    "description": "Submodell Handover Documentation des Artikels 181363",
+    "contenttype": "application/json",
+    "aasId": "https://pefu.de/aas?itemId=181363",
+    "submodelId": "https://pefu.de/sm/HandoverDocumentation?itemId=181363",
+    "semanticId": "0173-1#01-AHF578#003"
+  },
+  "dataAddress": {
+    "@type": "DataAddress",
+    "type": "HttpData",
+    "baseUrl": "https://pf.test.dti.neoception.dev/submodels/aHR0cHM6Ly9wZWZ1LmRlL3NtL0hhbmRvdmVyRG9jdW1lbnRhdGlvbj9pdGVtSWQ9MTgxMzYz",
+    "proxyPath": "false",
+    "proxyQueryParams": "false",
+    "proxyMethod": "false"
+  }
+}

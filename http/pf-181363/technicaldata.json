@@ -1,0 +1,20 @@
+{
+  "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+  "@id": "pf-181363-technicaldata",
+  "properties": {
+    "name": "P+F 181363: Technische Daten",
+    "description": "Submodell Technical Data des Artikels 181363",
+    "contenttype": "application/json",
+    "aasId": "https://pefu.de/aas?itemId=181363",
+    "submodelId": "https://pefu.de/sm/TechnicalData?itemId=181363",
+    "semanticId": "0173-1#01-AHX837#002"
+  },
+  "dataAddress": {
+    "@type": "DataAddress",
+    "type": "HttpData",
+    "baseUrl": "https://pf.test.dti.neoception.dev/submodels/aHR0cHM6Ly9wZWZ1LmRlL3NtL1RlY2huaWNhbERhdGE_aXRlbUlkPTE4MTM2Mw",
+    "proxyPath": "false",
+    "proxyQueryParams": "false",
+    "proxyMethod": "false"
+  }
+}

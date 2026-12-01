@@ -1,0 +1,19 @@
+{
+  "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+  "@id": "pf-181363-aas",
+  "properties": {
+    "name": "P+F 181363: Verwaltungsschale",
+    "description": "Asset Administration Shell des Pepperl+Fuchs-Artikels 181363",
+    "contenttype": "application/json",
+    "aasId": "https://pefu.de/aas?itemId=181363",
+    "globalAssetId": "https://pefu.de/181363"
+  },
+  "dataAddress": {
+    "@type": "DataAddress",
+    "type": "HttpData",
+    "baseUrl": "https://pf.test.dti.neoception.dev/shells/aHR0cHM6Ly9wZWZ1LmRlL2Fhcz9pdGVtSWQ9MTgxMzYz",
+    "proxyPath": "false",
+    "proxyQueryParams": "false",
+    "proxyMethod": "false"
+  }
+}

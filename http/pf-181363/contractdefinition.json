@@ -1,0 +1,19 @@
+{
+  "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+  "@id": "pf-181363-vertrag",
+  "accessPolicyId": "fx-policy-offen",
+  "contractPolicyId": "fx-policy-offen",
+  "assetsSelector": [
+    {
+      "operandLeft": "https://w3id.org/edc/v0.0.1/ns/id",
+      "operator": "in",
+      "operandRight": [
+        "pf-181363-aas",
+        "pf-181363-nameplate",
+        "pf-181363-technicaldata",
+        "pf-181363-handoverdocumentation",
+        "pf-181363-productchangenotifications"
+      ]
+    }
+  ]
+}
