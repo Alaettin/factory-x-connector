@@ -18,10 +18,16 @@ pruefe() { # erwarteter Code, Beschreibung, curl-Argumente
   if [ "$ist" = "$soll" ]; then echo "ok   $ist  $text"; else echo "FEHL $ist (soll $soll)  $text: $(head -c 300 /tmp/fx-antwort)"; fehler=1; fi
 }
 
-if ! curl -s -o /dev/null --max-time 5 "$BASIS/health"; then
-  echo "FEHL Gateway unter $BASIS nicht erreichbar. Laeuft der Connector?"
-  exit 1
-fi
+# Kurz nach einem Start kann die Portweiterleitung noch wackeln, daher bis zu fuenf Versuche
+versuch=1
+until curl -s -o /dev/null --max-time 5 "$BASIS/health"; do
+  if [ "$versuch" -ge 5 ]; then
+    echo "FEHL Gateway unter $BASIS nicht erreichbar. Laeuft der Connector?"
+    exit 1
+  fi
+  versuch=$((versuch + 1))
+  sleep 2
+done
 
 pruefe 200 "Gesundheit" "$BASIS/health"
 pruefe 200 "DSP-Versionen" "$BASIS/api/v1/dsp/.well-known/dspace-version"
