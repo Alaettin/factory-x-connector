@@ -144,5 +144,23 @@ services:
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
 
+  # Eclipse EDC DataDashboard zum Ausprobieren, nur lokal.
+  # Start: docker compose --profile ui up -d fx-dashboard   -> http://localhost:8090
+  fx-dashboard:
+    image: ghcr.io/eclipse-edc/data-dashboard:0.7.0
+    profiles: ["ui"]
+    depends_on:
+      fx-controlplane: { condition: service_healthy }
+    environment:
+      MANAGEMENT_API_KEY: ${MANAGEMENT_API_KEY}
+      PARTICIPANT_ID: ${PARTICIPANT_ID}
+      DASHBOARD_URL: http://localhost:${DASHBOARD_PORT:-8090}
+    volumes:
+      - ./dashboard/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./dashboard/40-konfiguration.sh:/docker-entrypoint.d/40-konfiguration.sh:ro
+      - ./dashboard/app-config.json:/dashboard/app-config.json:ro
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8090}:8080"
+
 volumes:
   postgres-daten:
