@@ -144,8 +144,8 @@ services:
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
 
-  # Eclipse EDC DataDashboard mit Login (Basic Auth), Management-Key nur serverseitig in nginx.
-  # Gebaut aus dem Quellcode v0.7.0 plus Ersatzdateien in dashboard/anpassung (Contracts-Seite).
+  # Dashboard im NAMUR-Design (React + Fastify, dashboard/apps). Eigene Anmeldeseite mit
+  # Sitzungscookie; Management-Key und EDR-Abruf nur serverseitig.
   # Start: docker compose --profile ui up -d fx-dashboard   -> http://localhost:8090
   fx-dashboard:
     build: ./dashboard
@@ -155,12 +155,16 @@ services:
     environment:
       MANAGEMENT_API_KEY: ${MANAGEMENT_API_KEY}
       PARTICIPANT_ID: ${PARTICIPANT_ID}
-      DASHBOARD_HTPASSWD: ${DASHBOARD_HTPASSWD}
       CP_HOST: ${CP_HOST}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
-      DASHBOARD_URL: http://localhost:${DASHBOARD_PORT:-8090}
+      DASHBOARD_USER: ${DASHBOARD_USER}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+    volumes:
+      - dashboard-daten:/data
     ports:
       - "127.0.0.1:${DASHBOARD_PORT:-8090}:8080"
 
 volumes:
+  dashboard-daten:
   postgres-daten:

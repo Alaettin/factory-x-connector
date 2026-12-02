@@ -65,3 +65,16 @@ Je Compose-Dienst ein Sliplane-Dienst auf demselben Server. Nur `fx-gateway` ist
 die anderen sind privat und über `<name>.internal` erreichbar (`CP_HOST`, `DP_HOST`,
 `VAULT_HOST`, `DB_HOST`). `PUBLIC_BASE_URL` ist die HTTPS-Adresse des Gateways.
 Geheimnisse nur als Secret-Variablen bei Sliplane, nie im Repo.
+
+## Dashboard
+
+Eigene Oberfläche in `dashboard/` (React + Fastify, Design der NAMUR-App), ein Dienst
+`fx-dashboard`. Anmeldung mit `DASHBOARD_USER` und `DASHBOARD_PASSWORD`, Sitzungscookie
+signiert mit `SESSION_SECRET`. Der Management-Key und der Datenabruf über die EDR bleiben auf
+dem Server. Weitere Connectoren (Einstellungen) liegen auf dem Volume unter `/data`.
+
+```
+docker compose --profile ui up -d --build fx-dashboard    # http://localhost:8090
+cd dashboard && pnpm install && pnpm test                 # Server- und Web-Tests
+npx playwright test                                       # Abnahme gegen den laufenden Stack
+```

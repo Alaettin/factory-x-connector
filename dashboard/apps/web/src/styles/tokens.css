@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@import "@fontsource/raleway/400.css";
+@import "@fontsource/raleway/500.css";
+@import "@fontsource/raleway/600.css";
+@import "@fontsource/raleway/700.css";
+@import "@fontsource/raleway/800.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+/* `dark:` folgt der Wahl in den Einstellungen, nicht nur dem System. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Die Tokens der NAMUR-App (nhv2026, apps/web/src/styles/tokens.css), unveraendert in der
+ * hellen Erscheinung. Dazu eine dunkle Variante, umgeschaltet ueber `data-theme` am <html>.
+ */
+@theme {
+  --color-grund: #efefef;
+  --color-flaeche: #ffffff;
+  --color-flaeche-zwei: #f6f6f7;
+
+  --color-text: #1b1d26;
+  --color-text-zweit: #43454f;
+  --color-text-hinweis: #5e606c;
+
+  --color-linie: #e3e4e7;
+  --color-linie-feld: #cbccd2;
+
+  --color-primaer: #00a587;
+  --color-primaer-dunkel: #00846d;
+  --color-primaer-grund: #e0f4ef;
+
+  --color-fehler: #c24e1e;
+  --color-fehler-grund: #fde4d8;
+  --color-warnung: #b07a00;
+  --color-warnung-grund: #fff3d6;
+  --color-info: #1c5db3;
+  --color-info-grund: #e3ecf8;
+  --color-neutral: #6b6d78;
+
+  --color-erfolg: #006353;
+  --color-fokus: #1c5db3;
+
+  --font-sans: "Raleway", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --spacing-spalte: 1200px;
+
+  --shadow-flaeche: 0 2px 6px rgb(27 29 38 / 0.07);
+  --shadow-schwebe: 0 18px 48px rgb(27 29 38 / 0.22);
+}
+
+/*
+ * Dunkel: dieselben Rollen, andere Werte. Weil jede Utility auf `var(--color-…)` zeigt,
+ * genuegt es, die Variablen zu ueberschreiben.
+ */
+:root[data-theme="dark"] {
+  --color-grund: #101219;
+  --color-flaeche: #1a1d27;
+  --color-flaeche-zwei: #222633;
+  --color-text: #eceef3;
+  --color-text-zweit: #c4c7d1;
+  --color-text-hinweis: #9a9eac;
+  --color-linie: #2c3040;
+  --color-linie-feld: #3d4256;
+  --color-primaer: #00a587;
+  --color-primaer-dunkel: #2fc4a6;
+  --color-primaer-grund: #0f3a32;
+  --color-fehler: #e0703f;
+  --color-fehler-grund: #3d2016;
+  --color-warnung: #e0b14a;
+  --color-warnung-grund: #3a2f12;
+  --color-info: #6b9be0;
+  --color-info-grund: #18263d;
+  --color-neutral: #8b8e9a;
+  --shadow-flaeche: 0 2px 6px rgb(0 0 0 / 0.35);
+  --shadow-schwebe: 0 18px 48px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
+/* Flaechen, Tabellen und Felder eckig; rund sind nur Knoepfe und Umschalter. */
+@layer base {
+  body {
+    background: var(--color-grund);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fokus);
+    outline-offset: 2px;
+  }
+
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}

@@ -51,17 +51,11 @@ if (-not (Get-Wert 'DP_PRIVATE_KEY_B64') -or -not (Get-Wert 'DP_PUBLIC_KEY_B64')
     $gefuellt += 'DP_PRIVATE_KEY_B64', 'DP_PUBLIC_KEY_B64'
 }
 
-# Login fuer das Dashboard: Passwort zufaellig, nginx braucht den apr1-Hash.
-# Der Hash enthaelt $, deshalb in einfachen Anfuehrungszeichen (Compose liest das woertlich).
+# Login fuer das Dashboard: Passwort zufaellig, dazu das Geheimnis, mit dem der Server die
+# Sitzungscookies signiert.
 if (-not (Get-Wert 'DASHBOARD_USER')) { Set-Wert 'DASHBOARD_USER' 'admin'; $gefuellt += 'DASHBOARD_USER' }
 if (-not (Get-Wert 'DASHBOARD_PASSWORD')) { Set-Wert 'DASHBOARD_PASSWORD' (Get-Zufall 12); $gefuellt += 'DASHBOARD_PASSWORD' }
-if (-not (Get-Wert 'DASHBOARD_HTPASSWD')) {
-    # Als Argument, nicht per Pipe: PowerShell 5.1 haengt beim Pipen \r\n an, das landet sonst im Hash
-    $hash = (docker run --rm alpine/openssl passwd -apr1 (Get-Wert 'DASHBOARD_PASSWORD')) -join ''
-    if ($LASTEXITCODE -ne 0 -or $hash -notmatch '^\$apr1\$') { throw 'Hash fuer das Dashboard-Passwort fehlgeschlagen' }
-    Set-Wert 'DASHBOARD_HTPASSWD' ("'" + (Get-Wert 'DASHBOARD_USER') + ':' + $hash.Trim() + "'")
-    $gefuellt += 'DASHBOARD_HTPASSWD'
-}
+if (-not (Get-Wert 'SESSION_SECRET')) { Set-Wert 'SESSION_SECRET' (Get-Zufall 32); $gefuellt += 'SESSION_SECRET' }
 
 [System.IO.File]::WriteAllText($envDatei, (($zeilen -join "`n") + "`n"), $utf8)
 if ($gefuellt.Count) { Write-Host ('Gefuellt: ' + ($gefuellt -join ', ')) } else { Write-Host 'Nichts zu fuellen' }
