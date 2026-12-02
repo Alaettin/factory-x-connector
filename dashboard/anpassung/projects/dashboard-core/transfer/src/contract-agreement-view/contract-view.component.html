@@ -9,13 +9,14 @@
 
     Contributors:
          Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V. - initial API and implementation
+         Factory-X Connector - pagination below the list, compact search
 -->
 
 <div class="flex-row flex-nowrap flex mb-4 relative">
   <lib-filter-input
-    placeholder="Filter for asset name, asset ID, partner or contract ID ..."
+    placeholder="Search…"
     [focusShortcut]="['Alt', 'j']"
-    class="mr-4 grow"
+    class="mr-4 w-72 shrink-0"
     (inputChange)="filter($event)"
   ></lib-filter-input>
   <lib-consumer-provider-switch
@@ -25,17 +26,6 @@
     providerTooltip="Provided: contracts for assets you provide"
     (changed)="onTypeChange($event)"
   ></lib-consumer-provider-switch>
-  <lib-item-count-selector
-    class="mr-4"
-    [currentItemCount]="pageItemCount"
-    (itemCountChanged)="pageItemCount = $event"
-  ></lib-item-count-selector>
-  <lib-pagination
-    [items]="filteredPairs$ | async"
-    [pageItemCount]="pageItemCount"
-    (pageItems)="paginationEvent($event)"
-    class="shadow-xl rounded-2xl bg-base-300 [&_button:hover]:bg-base-100 [&_.join>button]:first:rounded-l-2xl [&_.join>button]:last:rounded-r-2xl"
-  ></lib-pagination>
   @if ((pairs$ | async)?.length == 0) {
     <div
       [ngClass]="initialized ? 'opacity-100' : 'opacity-0'"
@@ -45,25 +35,40 @@
   }
 </div>
 
-<div class="grid w-full gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))]">
-  @for (pair of pagePairs$ | async; track pair[0].id) {
-    <lib-contract-agreement-card
-      class="rounded-2xl shadow-xl [&_>.card]:h-full"
-      [agreement]="pair[0]"
-      [negotiation]="pair[1]"
-      [disableTransfer]="this.contractType !== 'CONSUMER'"
-      [direction]="contractType"
-      [info]="infos[pair[0].id]"
-      (viewDataEvent)="openDataView(pair)"
-      (detailsEvent)="openDetails(pair[0])"
-      (transferEvent)="openTransferDialog(pair)"
-    ></lib-contract-agreement-card>
-  }
-  @if ((pairs$ | async)?.length == 0) {
-    <div class="skeleton flex justify-center items-center h-72 shadow-xl rounded-2xl">
-      @if (!initialized) {
-        <span class="loading loading-bars loading-lg opacity-75 text-primary"></span>
-      }
-    </div>
-  }
+<div class="flex flex-col">
+  <!-- before the list in the DOM: pagination fills the list during change detection -->
+  <div class="order-last flex flex-wrap justify-end items-center gap-4 mt-4">
+    <lib-item-count-selector
+      [currentItemCount]="pageItemCount"
+      (itemCountChanged)="pageItemCount = $event"
+    ></lib-item-count-selector>
+    <lib-pagination
+      [items]="filteredPairs$ | async"
+      [pageItemCount]="pageItemCount"
+      (pageItems)="paginationEvent($event)"
+      class="shadow-xl rounded-2xl bg-base-300 [&_button:hover]:bg-base-100 [&_.join>button]:first:rounded-l-2xl [&_.join>button]:last:rounded-r-2xl"
+    ></lib-pagination>
+  </div>
+  <div class="grid w-full gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))]">
+    @for (pair of pagePairs$ | async; track pair[0].id) {
+      <lib-contract-agreement-card
+        class="rounded-2xl shadow-xl [&_>.card]:h-full"
+        [agreement]="pair[0]"
+        [negotiation]="pair[1]"
+        [disableTransfer]="this.contractType !== 'CONSUMER'"
+        [direction]="contractType"
+        [info]="infos[pair[0].id]"
+        (viewDataEvent)="openDataView(pair)"
+        (detailsEvent)="openDetails(pair[0])"
+        (transferEvent)="openTransferDialog(pair)"
+      ></lib-contract-agreement-card>
+    }
+    @if ((pairs$ | async)?.length == 0) {
+      <div class="skeleton flex justify-center items-center h-72 shadow-xl rounded-2xl">
+        @if (!initialized) {
+          <span class="loading loading-bars loading-lg opacity-75 text-primary"></span>
+        }
+      </div>
+    }
+  </div>
 </div>
