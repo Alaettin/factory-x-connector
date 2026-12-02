@@ -1,0 +1,96 @@
+<!--
+    Copyright (c) 2025 Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.
+
+    This program and the accompanying materials are made available under the
+    terms of the Apache License, Version 2.0 which is available at
+    https://www.apache.org/licenses/LICENSE-2.0
+
+    SPDX-License-Identifier: Apache-2.0
+
+    Contributors:
+         Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V. - initial API and implementation
+         Factory-X Connector - card shows asset name, partner and transfer status
+-->
+
+<div class="card grow bg-base-300 fx-contract">
+  <div class="card-body gap-3">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <h2 class="text-lg font-bold leading-tight break-words" [title]="title">
+          @if (info?.loading && !info?.assetName) {
+            <span class="opacity-60">Loading…</span>
+          } @else {
+            {{ title }}
+          }
+        </h2>
+        <div class="font-mono text-xs opacity-60 truncate" [title]="agreement.assetId">{{ agreement.assetId }}</div>
+      </div>
+      @if (direction) {
+        <span
+          class="badge badge-sm shrink-0"
+          [ngClass]="direction === 'CONSUMER' ? 'badge-primary' : 'badge-outline badge-primary'"
+          [title]="direction === 'CONSUMER' ? 'You receive this asset' : 'You provide this asset'"
+        >
+          {{ direction === 'CONSUMER' ? 'Received' : 'Provided' }}
+        </span>
+      }
+    </div>
+
+    <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+      <dt class="opacity-60">Partner</dt>
+      <dd class="truncate font-semibold" [title]="partnerId">{{ partnerShort }}</dd>
+      <dt class="opacity-60">Signed</dt>
+      <dd>{{ agreement.contractSigningDate * 1000 | date: 'dd.MM.yyyy HH:mm' }}</dd>
+      @if (info) {
+        <dt class="opacity-60">Transfer</dt>
+        <dd class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          @if (info.loading && !info.transfers) {
+            <span class="opacity-60">Loading…</span>
+          } @else {
+            <span class="badge badge-sm" [ngClass]="statusClass" [title]="status.hint">{{ status.label }}</span>
+            @if (lastTransferTime) {
+              <span class="opacity-60 text-xs">{{ lastTransferTime | date: 'dd.MM.yyyy HH:mm' }}</span>
+            }
+            @if ((info.transfers?.length ?? 0) > 1) {
+              <span class="opacity-60 text-xs">({{ info.transfers?.length }} transfers)</span>
+            }
+          }
+        </dd>
+      }
+    </dl>
+
+    @if (showButtons) {
+      <div class="card-actions mt-auto items-center justify-between pt-1">
+        <div class="flex flex-wrap gap-2">
+          @if (canViewData) {
+            <button class="btn btn-primary btn-sm no-animation" (click)="viewDataEvent.emit(agreement)">
+              <i class="material-symbols-rounded">visibility</i>
+              View data
+            </button>
+          }
+          @if (!disableTransfer) {
+            <div class="tooltip" data-tip="Start a transfer with a chosen transfer type">
+              <button class="btn btn-soft btn-primary btn-sm no-animation" (click)="transferEvent.emit(agreement)">
+                <i class="material-symbols-rounded">send</i>
+                Transfer
+              </button>
+            </div>
+          }
+        </div>
+        <div class="tooltip" data-tip="Contract details">
+          <button
+            class="btn btn-soft btn-primary btn-circle btn-sm no-animation"
+            (click)="detailsEvent.emit(agreement)"
+          >
+            <i class="material-symbols-rounded">info</i>
+          </button>
+        </div>
+      </div>
+    }
+    @if (direction) {
+      <div class="font-mono text-[10px] opacity-40 truncate" [title]="'Contract ID: ' + agreement.id">
+        {{ agreement.id }}
+      </div>
+    }
+  </div>
+</div>

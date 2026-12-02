@@ -10,12 +10,15 @@ set -eu
 : "${PUBLIC_BASE_URL:?PUBLIC_BASE_URL fehlt}"
 
 ziel=/tmp/fx
+# DNS-Server des Containers fuer die dynamische Weiterleitung in /edr-fetch (IPv6 in Klammern).
+resolver=$(awk '/^nameserver/ { print ($2 ~ /:/) ? "[" $2 "]" : $2; exit }' /etc/resolv.conf)
+: "${resolver:?kein nameserver in /etc/resolv.conf}"
 mkdir -p "$ziel/config"
 
 cat > "$ziel/config/edc-connector-config.json" <<EOF
 [
   {
-    "connectorName": "Factory-X Connector",
+    "connectorName": "${PARTICIPANT_ID##*:}",
     "managementUrl": "${DASHBOARD_URL}/management",
     "managementApiVersion": "v3",
     "defaultUrl": "${DASHBOARD_URL}/api",
@@ -54,6 +57,25 @@ server {
     proxy_pass http://${CP_HOST}:8081/management/;
     proxy_set_header X-Api-Key "${MANAGEMENT_API_KEY}";
     proxy_set_header Authorization "";
+    proxy_read_timeout 120s;
+  }
+
+  # "View data": holt die Daten eines Pull-Transfers serverseitig. Ziel und Token stammen aus der EDR
+  # (Management API) und kommen als Kopfzeilen, weil Authorization dem Login gehoert.
+  # Erlaubt sind nur Data-Plane-Endpunkte (/api/public...).
+  location = /edr-fetch {
+    if (\$http_x_edr_endpoint !~ "^https?://[^/?#@]+/api/public(/[^?#]*)?\$") {
+      return 400;
+    }
+    resolver ${resolver} valid=30s;
+    proxy_pass \$http_x_edr_endpoint;
+    proxy_set_header Authorization \$http_x_edr_authorization;
+    proxy_set_header X-Edr-Endpoint "";
+    proxy_set_header X-Edr-Authorization "";
+    proxy_set_header Cookie "";
+    proxy_ssl_server_name on;
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
     proxy_read_timeout 120s;
   }
 

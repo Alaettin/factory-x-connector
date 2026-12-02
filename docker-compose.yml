@@ -81,7 +81,7 @@ services:
       WEB_HTTP_CATALOG_AUTH_TYPE: tokenbased
       WEB_HTTP_CATALOG_AUTH_KEY: ${CATALOG_API_KEY}
       EDC_CONTROL_ENDPOINT: http://${CP_HOST}:8083/control
-      EDC_DSP_CALLBACK_ADDRESS: ${PUBLIC_BASE_URL}/api/v1/dsp
+      EDC_DSP_CALLBACK_ADDRESS: ${CONNECTOR_URL:-${PUBLIC_BASE_URL}}/api/v1/dsp
       EDC_OAUTH_PROVIDER_AUDIENCE: idsc:IDS_CONNECTORS_ALL
       EDC_OAUTH_ENDPOINT_AUDIENCE: ${PUBLIC_BASE_URL}/api/v1/dsp
       EDC_IAM_TRUSTED-ISSUER_0-ISSUER_ID: ${TRUSTED_ISSUER}
@@ -120,8 +120,8 @@ services:
       WEB_HTTP_PUBLIC_PATH: /api/public
       EDC_CONTROL_ENDPOINT: http://${DP_HOST}:8084/api/control
       EDC_DPF_SELECTOR_URL: http://${CP_HOST}:8083/control/v1/dataplanes
-      EDC_DATAPLANE_API_PUBLIC_BASEURL: ${PUBLIC_BASE_URL}/api/public
-      TX_EDC_DATAPLANE_TOKEN_REFRESH_ENDPOINT: ${PUBLIC_BASE_URL}/api/public/token
+      EDC_DATAPLANE_API_PUBLIC_BASEURL: ${CONNECTOR_URL:-${PUBLIC_BASE_URL}}/api/public
+      TX_EDC_DATAPLANE_TOKEN_REFRESH_ENDPOINT: ${CONNECTOR_URL:-${PUBLIC_BASE_URL}}/api/public/token
       TX_EDC_DATAPLANE_TOKEN_EXPIRY: "300"
       TX_EDC_DATAPLANE_TOKEN_EXPIRY_TOLERANCE: "10"
       EDC_TRANSFER_PROXY_TOKEN_SIGNER_PRIVATEKEY_ALIAS: ${DP_PRIVATE_KEY_ALIAS}
@@ -145,6 +145,7 @@ services:
       - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
 
   # Eclipse EDC DataDashboard mit Login (Basic Auth), Management-Key nur serverseitig in nginx.
+  # Gebaut aus dem Quellcode v0.7.0 plus Ersatzdateien in dashboard/anpassung (Contracts-Seite).
   # Start: docker compose --profile ui up -d fx-dashboard   -> http://localhost:8090
   fx-dashboard:
     build: ./dashboard

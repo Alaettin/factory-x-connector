@@ -1,5 +1,6 @@
 """Katalog -> Vertrag -> Transfer (HttpData-PULL) -> Daten abholen, Connector gegen sich selbst.
-Gibt keine Tokens oder Schluessel aus. Aufruf: python -I scripts/ende_zu_ende.py .env.sliplane https://fx-gateway.sliplane.app pf-181363-nameplate"""
+Gibt keine Tokens oder Schluessel aus. Aufruf: python -I scripts/ende_zu_ende.py .env.sliplane https://fx-gateway.sliplane.app pf-181363-nameplate
+Optional 4. Argument: DSP-Basis fuer den Connector selbst (lokal http://fx-gateway:8080)."""
 import json, sys, time, urllib.request, urllib.error
 
 env = {}
@@ -9,7 +10,7 @@ for z in open(sys.argv[1], encoding="utf-8"):
         env[k] = v.strip().strip("'\"")
 BASIS, ASSET = sys.argv[2].rstrip("/"), sys.argv[3]
 KEY, DID = env["MANAGEMENT_API_KEY"], env["PARTICIPANT_ID"]
-DSP = BASIS + "/api/v1/dsp/2025-1"
+DSP = (sys.argv[4].rstrip("/") if len(sys.argv) > 4 else BASIS) + "/api/v1/dsp/2025-1"
 PROTOKOLL = "dataspace-protocol-http:2025-1"
 CTX = {"@vocab": "https://w3id.org/edc/v0.0.1/ns/", "odrl": "http://www.w3.org/ns/odrl/2/"}
 
