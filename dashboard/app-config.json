@@ -1,4 +1,5 @@
 {
+  "appTitle": "Factory-X Connector",
   "healthCheckIntervalSeconds": 30,
   "enableUserConfig": false,
   "menuItems": [
