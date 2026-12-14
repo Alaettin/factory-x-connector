@@ -1,0 +1,17 @@
+{
+  "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+  "@id": "pf-test",
+  "properties": {
+    "name": "P+F Test (DTI-Instanz)",
+    "description": "Ganze Instanz https://pf.test.dti.neoception.dev/. Pfad und Query-Parameter haengt der Consumer an den Data-Plane-Endpunkt an, z. B. <endpoint>/submodels/<base64url der Submodel-ID>. Nur GET."
+  },
+  "dataAddress": {
+    "@type": "DataAddress",
+    "type": "HttpData",
+    "baseUrl": "https://pf.test.dti.neoception.dev",
+    "proxyPath": "true",
+    "proxyQueryParams": "true",
+    "proxyMethod": "false",
+    "proxyBody": "false"
+  }
+}

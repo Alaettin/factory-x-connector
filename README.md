@@ -57,8 +57,10 @@ sh scripts/anlegen.sh http/wika-demo
 `https://viewer-wika.aas.neoception.dev` als ein Asset mit `proxyPath` und
 `proxyQueryParams`. Der Consumer hängt Pfad und Query an den Endpunkt seiner EDR an
 (`<endpoint>/health`, `<endpoint>/shells?limit=5`), die Data Plane reicht beides an die
-`baseUrl` weiter; Methode und Body nicht (nur GET). Eine vertippte Asset- oder Policy-ID
-wird nicht abgelehnt, das Angebot fehlt dann still im Katalog.
+`baseUrl` weiter; Methode und Body nicht (nur GET). `http/pf-test` ist gleich aufgebaut
+für `https://pf.test.dti.neoception.dev` (alle P+F-Artikel der Instanz, z. B.
+`<endpoint>/submodels/<base64url>`). Eine vertippte Asset- oder Policy-ID wird nicht
+abgelehnt, das Angebot fehlt dann still im Katalog.
 
 Abruf mit Pfad testen (Katalog, Vertrag, Transfer, Daten, gegen den Connector selbst):
 
