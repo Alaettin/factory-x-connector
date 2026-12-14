@@ -1,0 +1,17 @@
+{
+  "@context": { "@vocab": "https://w3id.org/edc/v0.0.1/ns/" },
+  "@id": "wika-demo",
+  "properties": {
+    "name": "WIKA Demo (DTI-Instanz)",
+    "description": "Ganze Instanz https://viewer-wika.aas.neoception.dev/. Pfad und Query-Parameter haengt der Consumer an den Data-Plane-Endpunkt an, z. B. <endpoint>/health. Nur GET."
+  },
+  "dataAddress": {
+    "@type": "DataAddress",
+    "type": "HttpData",
+    "baseUrl": "https://viewer-wika.aas.neoception.dev",
+    "proxyPath": "true",
+    "proxyQueryParams": "true",
+    "proxyMethod": "false",
+    "proxyBody": "false"
+  }
+}

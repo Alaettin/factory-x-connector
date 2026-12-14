@@ -1,7 +1,14 @@
 """Katalog -> Vertrag -> Transfer (HttpData-PULL) -> Daten abholen, Connector gegen sich selbst.
 Gibt keine Tokens oder Schluessel aus. Aufruf: python -I scripts/ende_zu_ende.py .env.sliplane https://fx-gateway.sliplane.app pf-181363-nameplate
-Optional 4. Argument: DSP-Basis fuer den Connector selbst (lokal http://fx-gateway:8080)."""
+Optional 4. Argument: DSP-Basis fuer den Connector selbst (lokal http://fx-gateway:8080).
+Optional --pfad "/health?probe=1": wird an den EDR-Endpunkt angehaengt (Assets mit proxyPath)."""
 import json, sys, time, urllib.request, urllib.error
+
+PFAD = ""
+if "--pfad" in sys.argv:
+    i = sys.argv.index("--pfad")
+    PFAD = sys.argv[i + 1]
+    del sys.argv[i:i + 2]
 
 env = {}
 for z in open(sys.argv[1], encoding="utf-8"):
@@ -82,16 +89,16 @@ for _ in range(10):
         break
     time.sleep(3)
 print("EDR:", code)
-endpunkt = edr.get("endpoint") or edr.get("edc:endpoint")
+endpunkt = (edr.get("endpoint") or edr.get("edc:endpoint")).rstrip("/") + PFAD
 token = edr.get("authorization") or edr.get("edc:authorization")
 print("Endpunkt:", endpunkt)
 t0 = time.time()
 req = urllib.request.Request(endpunkt, headers={"Authorization": token})
 try:
     with urllib.request.urlopen(req, timeout=120) as r:
-        daten = json.loads(r.read())
-        print(f"Daten: {r.status} nach {round(time.time() - t0, 1)} s, idShort={daten.get('idShort')}, "
-              f"Elemente={len(daten.get('submodelElements', []))}")
+        roh = r.read()
+        print(f"Daten: {r.status} nach {round(time.time() - t0, 1)} s, {r.headers.get('Content-Type')}, "
+              f"{len(roh)} Bytes: {roh[:200].decode(errors='replace')}")
 except urllib.error.HTTPError as e:
     print("Daten FEHLER:", e.code, e.read()[:300])
     sys.exit(1)

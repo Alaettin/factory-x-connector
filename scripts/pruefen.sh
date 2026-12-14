@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prüft einen laufenden Connector über das Gateway und legt das Testangebot an.
+# Prüft einen laufenden Connector über das Gateway und legt die offene Policy an.
 # Aufruf: sh scripts/pruefen.sh [BASIS-URL]   (Standard: PUBLIC_BASE_URL aus .env)
 # Der Management-Key kommt aus .env, oder aus der Datei in ENV_FILE (z. B. .env.sliplane).
 set -eu
@@ -39,8 +39,8 @@ pruefe 404 "Interne Pfade gesperrt" "$BASIS/api/check/readiness"
 pruefe 200 "Data Plane registriert" -H "X-Api-Key: $KEY" "$BASIS/management/v3/dataplanes"
 grep -q '"fx-dataplane"' /tmp/fx-antwort || { echo "FEHL Data Plane fx-dataplane nicht gelistet"; fehler=1; }
 
-# Testangebot anlegen (409 = schon vorhanden)
-for teil in asset:assets policy:policydefinitions contractdefinition:contractdefinitions; do
+# Offene Policy anlegen (409 = schon vorhanden); Angebote kommen per scripts/anlegen.sh
+for teil in policy:policydefinitions; do
   datei=${teil%%:*}; pfad=${teil#*:}
   code=$(curl -s -o /tmp/fx-antwort -w '%{http_code}' -X POST -H "X-Api-Key: $KEY" -H 'Content-Type: application/json' --data-binary "@http/$datei.json" "$BASIS/management/v3/$pfad")
   case "$code" in

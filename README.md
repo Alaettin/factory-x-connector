@@ -30,14 +30,14 @@ Alles andere beantwortet das Gateway mit 404.
 
 Doppelklick auf `start.bat`: startet bei Bedarf Docker Desktop, legt `.env` an, baut und
 startet die Container und wartet, bis das Gateway antwortet. Doppelklick auf `pruefen.bat`
-führt `scripts/pruefen.sh` über Git Bash aus (Prüfungen plus Testangebot).
+führt `scripts/pruefen.sh` über Git Bash aus (Prüfungen plus offene Policy).
 
 Von Hand:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\einrichten.ps1   # legt .env an, erzeugt Schlüssel
 docker compose up -d --build
-sh scripts/pruefen.sh                                             # Prüfungen plus Testangebot
+sh scripts/pruefen.sh                                             # Prüfungen plus offene Policy
 ```
 
 Gateway: http://localhost:8080. Die Teilnehmeridentität in `.env` ist ein Platzhalter, bis
@@ -50,14 +50,21 @@ Je Angebot einen Ordner unter `http/` mit einer JSON-Datei pro Asset und einer
 `contractdefinition.json`, dann:
 
 ```
-sh scripts/anlegen.sh http/pf-181363
+sh scripts/anlegen.sh http/wika-demo
 ```
 
-200 heißt angelegt, 409 schon vorhanden. Beispiel `http/pf-181363`: die AAS des
-P+F-Artikels 181363 und ihre vier Submodelle als je ein Asset, `baseUrl` zeigt genau auf
-den Endpunkt (`/shells/<base64url>` bzw. `/submodels/<base64url>`), ohne Pfad-Weiterleitung.
-Die Contract Definition wählt die fünf Assets per `id in [...]` aus. Eine vertippte
-Asset- oder Policy-ID wird nicht abgelehnt, das Angebot fehlt dann still im Katalog.
+200 heißt angelegt, 409 schon vorhanden. Beispiel `http/wika-demo`: die ganze Instanz
+`https://viewer-wika.aas.neoception.dev` als ein Asset mit `proxyPath` und
+`proxyQueryParams`. Der Consumer hängt Pfad und Query an den Endpunkt seiner EDR an
+(`<endpoint>/health`, `<endpoint>/shells?limit=5`), die Data Plane reicht beides an die
+`baseUrl` weiter; Methode und Body nicht (nur GET). Eine vertippte Asset- oder Policy-ID
+wird nicht abgelehnt, das Angebot fehlt dann still im Katalog.
+
+Abruf mit Pfad testen (Katalog, Vertrag, Transfer, Daten, gegen den Connector selbst):
+
+```
+python -I scripts/ende_zu_ende.py .env.sliplane https://fx-gateway.sliplane.app wika-demo --pfad "/health?probe=1"
+```
 
 ## Sliplane
 
